@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kayıt ve Katılım Sözleşmesi — RockJazz Müzik Aletleri</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0d1b3e; --navy2: #162550; --gold: #c9a227; --gold2: #e8c547;
+  --cream: #f9f6f0; --white: #ffffff; --text: #1c1c2e; --muted: #6b6b80;
+  --border: #ddd8cd; --red: #b91c1c; --green: #14532d; --green2: #16a34a;
+  --eco: #2E7A4A; --pro: #2E5C8B; --vip: #8B6B1E;
+  --shadow: 0 8px 40px rgba(13,27,62,0.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);font-family:'Source Sans 3',sans-serif;color:var(--text);min-height:100vh;}
+
+.site-header{background:var(--navy);padding:28px 40px;display:flex;align-items:center;gap:20px;border-bottom:4px solid var(--gold);}
+.header-logo{width:54px;height:54px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.header-text h1{color:var(--white);font-family:'Playfair Display',serif;font-size:1.4rem;letter-spacing:0.5px;}
+.header-text p{color:var(--gold2);font-size:0.8rem;font-weight:300;letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;}
+
+.wrapper{max-width:900px;margin:36px auto 60px;padding:0 16px;}
+
+.progress-bar{display:flex;justify-content:center;gap:0;margin-bottom:32px;}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:135px;}
+.step-dot{width:32px;height:32px;border-radius:50%;background:#d1cfc8;border:3px solid #d1cfc8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.78rem;color:#fff;transition:all .3s;}
+.step-line{flex:1;height:3px;background:#d1cfc8;margin-top:15px;transition:all .3s;}
+.step-label{font-size:0.65rem;font-weight:600;color:#9999aa;text-align:center;letter-spacing:.3px;text-transform:uppercase;}
+.step.active .step-dot{background:var(--navy);border-color:var(--gold);color:var(--white);}
+.step.active .step-label{color:var(--navy);}
+.step.done .step-dot{background:var(--green2);border-color:var(--green2);}
+.step.done .step-label{color:var(--green2);}
+
+.card{background:var(--white);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px;}
+.card-header{background:var(--navy);padding:16px 26px;display:flex;align-items:center;gap:12px;}
+.card-header .num{background:var(--gold);color:var(--navy);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0;}
+.card-header h2{color:var(--white);font-family:'Playfair Display',serif;font-size:0.98rem;font-weight:700;letter-spacing:.3px;}
+.card-body{padding:26px;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.span-2{grid-column:span 2;}
+
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:0.78rem;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;}
+.field label .req{color:var(--red);margin-left:2px;}
+.field input,.field select,.field textarea{
+  padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'Source Sans 3',sans-serif;font-size:0.95rem;color:var(--text);
+  background:#fdfdfc;transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,62,.08);}
+.field input.error,.field select.error{border-color:var(--red);}
+.field .hint{font-size:0.74rem;color:#aaa;margin-top:2px;}
+.field textarea{resize:vertical;min-height:90px;line-height:1.5;}
+
+.section-divider{display:flex;align-items:center;gap:12px;margin:20px 0 16px;}
+.section-divider span{font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.section-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:6px;}
+.sec-card{border:2.5px solid var(--border);border-radius:12px;padding:18px 12px;cursor:pointer;transition:all .2s;text-align:center;position:relative;}
+.sec-card:hover{border-color:var(--navy);background:#f8f9ff;}
+.sec-card.selected{border-color:var(--navy);background:#eef1fb;box-shadow:0 0 0 3px rgba(13,27,62,.08);}
+.sec-card.selected::after{content:'✓';position:absolute;top:8px;right:10px;background:var(--navy);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;}
+.sec-icon{font-size:1.9rem;margin-bottom:6px;}
+.sec-name{font-weight:700;font-size:0.92rem;color:var(--navy);font-family:'Playfair Display',serif;}
+.sec-desc{font-size:0.7rem;color:var(--muted);margin-top:3px;line-height:1.35;}
+
+.payment-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+.pay-card{border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.pay-card:hover{border-color:var(--navy);background:#f8f9ff;}
+.pay-card.selected{border-color:var(--navy);background:#eef1fb;}
+.pay-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;background:var(--navy);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;}
+.pay-card .pay-title{font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:4px;}
+.pay-card .pay-desc{font-size:0.8rem;color:var(--muted);line-height:1.4;}
+
+.plan-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:6px;}
+.plan-card{border:2.5px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;transition:all .2s;text-align:center;position:relative;}
+.plan-card:hover{transform:translateY(-2px);}
+.plan-card .plan-tag{font-size:0.6rem;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;font-family:monospace;opacity:.8;}
+.plan-card .plan-name{font-family:'Playfair Display',serif;font-size:1.08rem;margin-top:2px;font-weight:700;}
+.plan-card .plan-desc{font-size:0.68rem;margin-top:4px;line-height:1.35;opacity:.85;}
+.plan-card.eco{border-color:#bcd9c9;}
+.plan-card.eco.selected{border-color:var(--eco);background:#eafaf1;box-shadow:0 0 0 3px rgba(46,122,74,.12);}
+.plan-card.eco .plan-tag,.plan-card.eco .plan-name{color:var(--eco);}
+.plan-card.pro{border-color:#bcd0e8;}
+.plan-card.pro.selected{border-color:var(--pro);background:#eaf1fb;box-shadow:0 0 0 3px rgba(46,92,139,.12);}
+.plan-card.pro .plan-tag,.plan-card.pro .plan-name{color:var(--pro);}
+.plan-card.vip{border-color:#e6d4a8;}
+.plan-card.vip.selected{border-color:var(--vip);background:#fbf4e3;box-shadow:0 0 0 3px rgba(139,107,30,.12);}
+.plan-card.vip .plan-tag,.plan-card.vip .plan-name{color:var(--vip);}
+.plan-card .plan-crown{position:absolute;top:7px;left:9px;font-size:0.85rem;}
+
+.warn-box{display:none;margin-top:14px;padding:10px 14px;background:#fff5f5;border:1.5px solid #f5b5b5;border-radius:8px;font-size:0.8rem;color:#b91c1c;font-weight:600;}
+.warn-box.show{display:block;}
+
+/* PROGRAM PANEL — özellikler & fiyat */
+.program-panel{display:none;margin-top:20px;border:2px solid var(--gold);border-radius:12px;overflow:hidden;}
+.program-panel.show{display:block;}
+.pp-head{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.pp-head .pp-title{color:var(--gold2);font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;}
+.pp-head .pp-sub{color:rgba(255,255,255,.65);font-size:0.74rem;margin-top:2px;}
+.pp-body{padding:18px;background:#fffdf8;}
+.perks-detailed{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.perk-detail-item{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid #f0e9d8;border-radius:8px;padding:10px 12px;}
+.perk-detail-item .perk-tick{color:var(--green2);font-weight:900;font-size:1.05rem;flex-shrink:0;margin-top:1px;}
+.perk-detail-item .perk-body .perk-title{font-weight:700;color:var(--navy);font-size:0.86rem;margin-bottom:2px;}
+.perk-detail-item .perk-body .perk-desc{font-size:0.78rem;color:var(--muted);line-height:1.45;}
+.manual-note{font-size:0.78rem;color:#7a5900;background:#fef9ec;border:1px solid var(--gold);border-radius:8px;padding:10px 12px;line-height:1.5;}
+
+.rules-scroll{height:420px;overflow-y:scroll;border:2px solid var(--border);border-radius:10px;background:#fafaf8;padding:22px 24px;font-size:0.86rem;line-height:1.7;scroll-behavior:smooth;}
+.rules-scroll::-webkit-scrollbar{width:6px;}
+.rules-scroll::-webkit-scrollbar-track{background:#f0ede6;}
+.rules-scroll::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+.rules-scroll h4{color:var(--navy);font-family:'Playfair Display',serif;font-size:1.02rem;margin-bottom:4px;text-align:center;}
+.rules-scroll .sub-h{color:var(--muted);font-size:0.78rem;text-align:center;margin-bottom:6px;font-style:italic;}
+.rules-scroll .loc{text-align:center;font-size:0.76rem;color:var(--muted);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--gold);}
+.annex-box{background:#fef9ec;border:1.5px solid var(--gold);border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:0.82rem;line-height:1.55;}
+.annex-box .annex-title{font-weight:700;color:var(--navy);margin-bottom:6px;font-size:0.84rem;}
+.annex-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.8rem;padding:3px 0;}
+.annex-row b{color:var(--navy);}
+.rule-item{display:flex;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed #e8e5de;}
+.rule-item:last-child{border-bottom:none;margin-bottom:0;}
+.rule-num{background:var(--navy);color:var(--gold);min-width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.76rem;margin-top:1px;flex-shrink:0;}
+.rule-text strong{color:var(--navy);display:block;margin-bottom:3px;}
+.scroll-indicator{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;background:#fff8e1;border:1px solid #f5cc5a;border-radius:8px;font-size:0.8rem;color:#7a5900;}
+.scroll-indicator .progress-fill{flex:1;height:6px;background:#eedda0;border-radius:3px;overflow:hidden;}
+.scroll-indicator .progress-fill .bar{height:100%;background:var(--gold);border-radius:3px;transition:width .3s;width:0%;}
+#readPercent{font-weight:700;min-width:36px;text-align:right;}
+
+.sig-section{background:linear-gradient(135deg,#0d1b3e 0%,#162550 100%);border-radius:12px;padding:26px;color:#fff;margin-top:8px;}
+.sig-section h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold2);margin-bottom:6px;}
+.sig-section p{font-size:0.81rem;color:rgba(255,255,255,.7);margin-bottom:20px;line-height:1.5;}
+.sig-section .field label{color:rgba(255,255,255,.6);}
+.sig-section .field input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff;}
+.sig-section .field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.15);}
+.sig-section .field input::placeholder{color:rgba(255,255,255,.35);}
+
+.check-row{display:flex;align-items:flex-start;gap:12px;margin-top:18px;padding:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;}
+.check-row input[type=checkbox]{width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:var(--gold);cursor:pointer;}
+.check-row label{font-size:0.83rem;color:rgba(255,255,255,.85);line-height:1.5;cursor:pointer;}
+.check-row label b{color:var(--gold2);}
+
+.age-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,.15);border:1px solid var(--gold);border-radius:6px;padding:5px 12px;font-size:0.77rem;color:var(--gold2);font-weight:700;margin-bottom:14px;}
+
+.btn-row{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+.btn{padding:14px 22px;border:none;border-radius:9px;font-family:'Source Sans 3',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;text-decoration:none;}
+.btn-primary{background:var(--gold);color:var(--navy);flex:1;justify-content:center;min-width:200px;}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-1px);}
+.btn-primary:disabled{background:#888;cursor:not-allowed;transform:none;}
+
+#successPanel{display:none;}
+.success-card{background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.success-header{background:linear-gradient(135deg,#14532d,#16a34a);padding:30px;text-align:center;}
+.success-header h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.6rem;margin-bottom:6px;}
+.success-header p{color:rgba(255,255,255,.85);font-size:0.9rem;}
+.success-body{padding:28px;}
+.badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.badge{background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:6px 14px;font-size:0.8rem;font-weight:600;color:#15803d;}
+.log-id{background:#f8f6f0;border:2px dashed var(--gold);border-radius:8px;padding:14px 18px;font-family:monospace;font-size:0.85rem;color:var(--navy);margin-bottom:22px;letter-spacing:.5px;}
+.log-id span{font-weight:700;color:var(--gold);}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.action-btn{display:flex;align-items:center;gap:10px;padding:16px 18px;border-radius:10px;border:2px solid;font-family:'Source Sans 3',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;}
+.action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1);}
+.btn-wa{border-color:#25D366;color:#128C7E;background:#f0fff6;}
+.btn-wa:hover{background:#dcfce7;}
+.btn-mail{border-color:#3b82f6;color:#1d4ed8;background:#eff6ff;}
+.btn-mail:hover{background:#dbeafe;}
+.btn-pdf{border-color:var(--red);color:var(--red);background:#fff5f5;}
+.btn-pdf:hover{background:#fee2e2;}
+.btn-print{border-color:#6b7280;color:#374151;background:#f9fafb;}
+.btn-print:hover{background:#f3f4f6;}
+
+.legal-footer{text-align:center;margin-top:28px;font-size:0.75rem;color:var(--muted);line-height:1.6;padding:0 10px;}
+.legal-footer strong{color:var(--navy);}
+
+@media(max-width:600px){
+  .grid-2{grid-template-columns:1fr;} .span-2{grid-column:span 1;}
+  .payment-options,.plan-options,.section-options,.perks-grid{grid-template-columns:1fr;}
+  .action-grid{grid-template-columns:1fr;}
+  .site-header{padding:18px 20px;}
+  .btn-row{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-logo">🎵</div>
+  <div class="header-text">
+    <h1>RockJazz Müzik Aletleri</h1>
+    <p>Kayıt &amp; Katılım Sözleşmesi — Silifke / Mersin</p>
+  </div>
+</header>
+
+<div class="wrapper">
+
+  <div class="progress-bar">
+    <div class="step active" id="sp1"><div class="step-dot">1</div><div class="step-label">Program</div></div>
+    <div class="step-line" id="sl1"></div>
+    <div class="step" id="sp2"><div class="step-dot">2</div><div class="step-label">Kursiyer</div></div>
+    <div class="step-line" id="sl2"></div>
+    <div class="step" id="sp3"><div class="step-dot">3</div><div class="step-label">Veli</div></div>
+    <div class="step-line" id="sl3"></div>
+    <div class="step" id="sp4"><div class="step-dot">4</div><div class="step-label">Eğitim Planı</div></div>
+    <div class="step-line" id="sl4"></div>
+    <div class="step" id="sp5"><div class="step-dot">5</div><div class="step-label">Sözleşme</div></div>
+    <div class="step-line" id="sl5"></div>
+    <div class="step" id="sp6"><div class="step-dot">6</div><div class="step-label">Onay</div></div>
+  </div>
+
+  <div id="formSection">
+
+  <!-- KART 1: PROGRAM SEÇİMİ -->
+  <div class="card" id="card1">
+    <div class="card-header"><div class="num">1</div><h2>PROGRAM SEÇİMİ — BÖLÜM, BRANŞ VE PAKET</h2></div>
+    <div class="card-body">
+
+      <div class="field" style="margin-bottom:6px;"><label>Eğitim Bölümü <span class="req">*</span></label></div>
+      <div class="section-options">
+        <label class="sec-card" id="bolum_muzik" onclick="selectBolum('muzik')">
+          <div class="sec-icon">🎵</div><div class="sec-name">Müzik</div>
+          <div class="sec-desc">Piyano, Gitar, Bağlama, Org, Ukulele</div>
+        </label>
+        <label class="sec-card" id="bolum_satranc" onclick="selectBolum('satranc')">
+          <div class="sec-icon">♟</div><div class="sec-name">Satranç</div>
+          <div class="sec-desc">Silifke Satranç Atölyesi</div>
+        </label>
+        <label class="sec-card" id="bolum_yz" onclick="selectBolum('yz')">
+          <div class="sec-icon">🤖</div><div class="sec-name">Yapay Zekâ</div>
+          <div class="sec-desc">YZ-1 (7–9) · YZ-2 (10–13)</div>
+        </label>
+      </div>
+
+      <div class="section-divider"><span>Branş</span></div>
+      <div class="field">
+        <label>Eğitim Branşı <span class="req">*</span></label>
+        <select id="s_branch" onchange="onBranchChange()">
+          <option value="">Önce yukarıdan bir bölüm seçiniz...</option>
+        </select>
+      </div>
+
+      <div class="section-divider"><span>Paket Seçimi</span></div>
+      <div class="plan-options">
+        <label class="plan-card eco" id="plan_eco" onclick="selectPlanTier('eco')">
+          <div class="plan-tag">Paket</div><div class="plan-name">Ekonomik</div>
+          <div class="plan-desc">Bütçe dostu, standart program</div>
+        </label>
+        <label class="plan-card pro" id="plan_pro" onclick="selectPlanTier('pro')">
+          <div class="plan-tag">Paket</div><div class="plan-name">Profesyonel</div>
+          <div class="plan-desc">En çok tercih edilen</div>
+        </label>
+        <label class="plan-card vip" id="plan_vip" onclick="selectPlanTier('vip')">
+          <span class="plan-crown">👑</span>
+          <div class="plan-tag">Paket</div><div class="plan-name">VIP</div>
+          <div class="plan-desc">Birebir ayrıcalıklı</div>
+        </label>
+      </div>
+
+      <div class="warn-box" id="bolumWarn">⚠ Lütfen önce bölüm, branş ve paket seçiniz. Bu seçimler aşağıdaki özellik/fiyat tablosunu ve sözleşme ekini belirleyecektir.</div>
+
+      <!-- DİNAMİK ÖZELLİK & FİYAT PANELİ -->
+      <div class="program-panel" id="programPanel">
+        <div class="pp-head">
+          <div>
+            <div class="pp-title" id="ppTitle">—</div>
+            <div class="pp-sub" id="ppSub">—</div>
+          </div>
+        </div>
+        <div class="pp-body">
+          <div class="perks-detailed" id="ppPerks"></div>
+          <div class="manual-note">📝 Ders süresi, seans sayısı ve ücret bilgisi, <strong>Eğitim Planı</strong> bölümünde elle (manuel) girilir.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 2: KURSİYER -->
+  <div class="card" id="card2">
+    <div class="card-header"><div class="num">2</div><h2>KURSİYER KİMLİK BİLGİLERİ</h2></div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field"><label>Adı Soyadı <span class="req">*</span></label><input type="text" id="s_name" placeholder="Tam adı yazınız"></div>
+        <div class="field"><label>Yaş <span class="req">*</span></label><input type="number" id="s_age" placeholder="Yaş" min="4" max="99"></div>
+        <div class="field span-2"><label>T.C. Kimlik No</label><input type="text" id="s_tc" placeholder="(Yetişkin kursiyer ise)" maxlength="11" pattern="\d*"><span class="hint">Kursiyer 18 yaşından büyükse zorunludur</span></div>
+        <div class="field span-2"><label>İkametgah Adresi <span class="req">*</span></label><input type="text" id="s_addr" placeholder="Mahalle, Sokak, Bina No — Silifke / Mersin"></div>
+        <div class="field"><label>Meslek / Okul <span class="req">*</span></label><input type="text" id="s_job" placeholder="Okul adı veya meslek"></div>
+        <div class="field"><label>Telefon (Kursiyer)</label><input type="tel" id="s_phone" placeholder="0 5XX XXX XX XX"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 3: VELİ -->
+  <div class="card" id="card3">
+    <div class="card-header"><div class="num">3</div><h2>VELİ BİLGİLERİ (Anne — Baba / Yasal Temsilci)</h2></div>
+    <div class="card-body">
+      <div class="section-divider"><span>Anne</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Anne Adı Soyadı <span class="req">*</span></label><input type="text" id="m_name" placeholder="Annenin tam adı"></div>
+        <div class="field"><label>Anne T.C. Kimlik No</label><input type="text" id="m_tc" placeholder="İsteğe bağlı" maxlength="11" pattern="\d*"></div>
+        <div class="field"><label>Anne Telefon <span class="req">*</span></label><input type="tel" id="m_phone" placeholder="0 5XX XXX XX XX"></div>
+        <div class="field"><label>Anne WhatsApp</label><input type="tel" id="m_wp" placeholder="Farklıysa yazınız"></div>
+      </div>
+      <div class="section-divider"><span>Baba</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Baba Adı Soyadı <span class="req">*</span></label><input type="text" id="f_name" placeholder="Babanın tam adı"></div>
+        <div class="field"><label>Baba T.C. Kimlik No</label><input type="text" id="f_tc" placeholder="İsteğe bağlı" maxlength="11" pattern="\d*"></div>
+        <div class="field"><label>Baba Telefon <span class="req">*</span></label><input type="tel" id="f_phone" placeholder="0 5XX XXX XX XX"></div>
+        <div class="field"><label>Baba WhatsApp</label><input type="tel" id="f_wp" placeholder="Farklıysa yazınız"></div>
+      </div>
+      <div class="section-divider"><span>Acil İletişim</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Acil Durum Kişisi</label><input type="text" id="emer_name" placeholder="Ad Soyad — Yakınlığı"></div>
+        <div class="field"><label>Acil Durum Telefon</label><input type="tel" id="emer_phone" placeholder="0 5XX XXX XX XX"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 4: EĞİTİM PLANI & ÖDEME -->
+  <div class="card" id="card4">
+    <div class="card-header"><div class="num">4</div><h2>EĞİTİM PLANI VE ÖDEME PROGRAMI</h2></div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field"><label>Ders / Atölye Günü <span class="req">*</span></label><input type="text" id="lesson_days" placeholder="Örn: Cumartesi, Pazartesi"></div>
+        <div class="field"><label>Ders / Atölye Saati <span class="req">*</span></label><input type="text" id="lesson_time" placeholder="Örn: 14:00 — 14:40"></div>
+        <div class="field span-2"><label>Ders Süresi, Seans Sayısı ve Aylık Ücret <span class="req">*</span></label>
+          <textarea id="lesson_manual" placeholder="Örn: 30 dakika × 8 ders / Aylık 8 seans, haftada 2 / Aylık Ücret: ₺5.833" style="min-height:60px;"></textarea>
+          <span class="hint">Paket seçiminden sonra, 1. adımda gösterilen özellikler ve avantajlar bölümünden uygun süre/seans/ücret kombinasyonunu buraya yazınız.</span>
+        </div>
+        <div class="field span-2"><label>Başlangıç Tarihi <span class="req">*</span></label><input type="date" id="start_date"></div>
+        <div class="field span-2"><label>Ek Notlar / Özel Talepler</label><textarea id="s_plan" placeholder="Özel durumlar, not, taleplar..."></textarea></div>
+      </div>
+
+      <div class="section-divider"><span>Ödeme Yöntemi</span></div>
+      <div class="payment-options">
+        <label class="pay-card" id="pc1" onclick="selectPay('İBAN ile Ödeme','pc1')">
+          <div class="pay-title">🏦 İBAN ile Ödeme</div>
+          <div class="pay-desc">Aylık paket bedeli, her ayın 1–20'si arası IBAN havalesiyle ödenir.</div>
+        </label>
+        <label class="pay-card" id="pc2" onclick="selectPay('Kredi Kartı (KK) ile Ödeme','pc2')">
+          <div class="pay-title">💳 Kredi Kartı ile Ödeme</div>
+          <div class="pay-desc">Aylık paket bedeli, her ayın 1–20'si arası kredi kartıyla tahsil edilir.</div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 5: SÖZLEŞME -->
+  <div class="card" id="card5">
+    <div class="card-header"><div class="num">5</div><h2>KAYIT VE KATILIM SÖZLEŞMESİ</h2></div>
+    <div class="card-body">
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+        Bu, RockJazz Müzik Aletleri'nin resmi <strong>Kayıt ve Katılım Sözleşmesi</strong>dir (14 madde) ve tüm branşlar için geçerlidir. Metni <strong>tamamını okumadan</strong> onay kutusunu işaretleyemezsiniz.
+      </div>
+
+      <div class="rules-scroll" id="rulesBox">
+        <h4>ROCKJAZZ MÜZİK ALETLERİ</h4>
+        <div class="sub-h">Kayıt ve Katılım Sözleşmesi</div>
+        <div class="loc">Silifke / Mersin</div>
+
+        <div class="annex-box" id="annexBox">
+          <div class="annex-title">📎 MADDE 2 EKİ — Seçilen Paket Bilgisi</div>
+          <div id="annexContent">Lütfen 1. adımdan bölüm, branş ve paket seçiniz.</div>
+        </div>
+
+        <div id="maddelerContainer"></div>
+
+        <div class="rule-item" style="justify-content:center;background:#f0fdf4;border-radius:8px;padding:14px;border:1px solid #86efac;">
+          <div style="text-align:center;color:#15803d;font-weight:700;font-size:0.9rem;width:100%;">✅ SÖZLEŞME METNİNİN SONUNA GELDİNİZ</div>
+        </div>
+      </div>
+
+      <div class="scroll-indicator">
+        <span>📖 Okuma İlerlemesi:</span>
+        <div class="progress-fill"><div class="bar" id="readBar"></div></div>
+        <span id="readPercent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 6: ONAY -->
+  <div class="card" id="card6">
+    <div class="card-header"><div class="num">6</div><h2>ELEKTRONİK ONAY ve İMZA YERİNE GEÇEN BEYAN</h2></div>
+    <div class="card-body">
+      <div class="sig-section">
+        <div class="age-badge">🔞 Bu bölümü yalnızca 18 yaşını doldurmuş kişiler doldurabilir</div>
+        <h3>Yetkili Kişi Bilgileri</h3>
+        <p>Aşağıdaki bilgiler, T.C. Borçlar Kanunu kapsamında ıslak imza yerine geçen <strong>elektronik beyan</strong> niteliği taşımaktadır (Madde 14). Dijital zaman damgası ve cihaz izi ile kayıt altına alınmaktadır.</p>
+
+        <div class="grid-2">
+          <div class="field"><label>Onaylayan Adı Soyadı <span class="req">*</span></label><input type="text" id="auth_name" placeholder="Veli veya +18 Kursiyer"></div>
+          <div class="field"><label>T.C. Kimlik No <span class="req">*</span></label><input type="text" id="auth_tc" placeholder="11 haneli T.C. No" maxlength="11" pattern="\d*"></div>
+          <div class="field"><label>İletişim Telefonu <span class="req">*</span></label><input type="tel" id="auth_phone" placeholder="0 5XX XXX XX XX"></div>
+          <div class="field"><label>WhatsApp Numarası <span class="req">*</span></label><input type="tel" id="auth_wp" placeholder="Sözleşme gönderilecek numara"></div>
+          <div class="field"><label>E-posta Adresi</label><input type="email" id="auth_email" placeholder="ornek@mail.com"></div>
+          <div class="field">
+            <label>Onaylayanın Kursiyerle İlişkisi <span class="req">*</span></label>
+            <select id="auth_rel">
+              <option value="">Seçiniz...</option>
+              <option>Anne</option><option>Baba</option><option>Yasal Vasi</option>
+              <option>Kursiyerin Kendisi (+18)</option><option>Diğer Yasal Temsilci</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="ageConfirm">
+          <label for="ageConfirm"><b>18 yaşını doldurduğumu</b> ve bu sözleşmeyi imzalamaya yasal olarak yetkili olduğumu beyan ediyorum.</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="ruleConfirm" disabled>
+          <label for="ruleConfirm"><b>RockJazz Müzik Aletleri Kayıt ve Katılım Sözleşmesi'nin 14 maddesini eksiksiz okudum;</b> tüm hükümleri anladım, T.C. Borçlar Kanunu çerçevesinde kabul ve beyan ediyorum (Madde 14). Bu onay, ıslak imza yerine geçmektedir.</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="kvkkConfirm">
+          <label for="kvkkConfirm">Kişisel verilerimin 6698 sayılı <b>KVKK kapsamında</b> (Madde 12) işlenmesine ve atölye kayıtlarında muhafaza edilmesine onay veriyorum.</label>
+        </div>
+
+        <div id="submitSection" class="btn-row">
+          <button id="submitBtn" class="btn btn-primary" disabled onclick="formuTamamla()">⬆ Lütfen Önce 1. Adımdan Bölüm, Branş ve Paket Seçiniz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /formSection -->
+
+  <div id="successPanel">
+    <div class="success-card">
+      <div class="success-header">
+        <h2>✅ Sözleşme Onaylandı</h2>
+        <p>Kayıt işleminiz başarıyla tamamlandı. Aşağıdan sözleşmeyi gönderebilir veya indirebilirsiniz.</p>
+      </div>
+      <div class="success-body">
+        <div class="badge-row" id="successBadges"></div>
+        <div class="log-id" id="logIdBox"></div>
+        <div class="action-grid">
+          <button class="action-btn btn-wa" onclick="sendWA()"><span style="font-size:1.3rem;">📱</span><div><div style="font-size:0.95rem;">WhatsApp ile Gönder</div><div style="font-size:0.75rem;opacity:.7;">Atölyeye ilet</div></div></button>
+          <button class="action-btn btn-mail" onclick="sendMail()"><span style="font-size:1.3rem;">✉️</span><div><div style="font-size:0.95rem;">E-posta ile Gönder</div><div style="font-size:0.75rem;opacity:.7;">Mail ile ilet</div></div></button>
+          <button class="action-btn btn-pdf" onclick="downloadPDF()"><span style="font-size:1.3rem;">📄</span><div><div style="font-size:0.95rem;">PDF Olarak İndir</div><div style="font-size:0.75rem;opacity:.7;">Arşiv kopyası</div></div></button>
+          <button class="action-btn btn-print" onclick="window.print()"><span style="font-size:1.3rem;">🖨️</span><div><div style="font-size:0.95rem;">Yazdır</div><div style="font-size:0.75rem;opacity:.7;">Fiziksel kopya</div></div></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legal-footer">
+    <strong>RockJazz Müzik Aletleri</strong> — Silifke / Mersin<br>
+    Bu form, T.C. Borçlar Kanunu ve 6698 sayılı KVKK uyarınca düzenlenmiştir.<br>
+    5846 sayılı Fikir ve Sanat Eserleri Kanunu kapsamında telif hakları saklıdır.<br>
+    @silifkesatrancatolyesi &nbsp;|&nbsp; @silifkerockjazzmuzik &nbsp;|&nbsp; @goksinilofficial
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// SÖZLEŞME METNİ — RESMİ 14 MADDE (DOCX'TEN ENTEGRE)
+// ════════════════════════════════════════════════
+const MADDELER = [
+  ['MADDE 1 – TARAFLAR VE SÖZLEŞMENİN KONUSU','Bu sözleşme, RockJazz Müzik Aletleri (bundan sonra "Atölye" olarak anılacaktır) ile Atölye bünyesinde Piyano, Gitar, Bağlama, Org, Ukulele ve Satranç dersleri ile YZ-1 ve YZ-2 yapay zeka eğitim programlarına katılan kursiyer ve/veya velisi arasında; katılım, ödeme, devam ve ayrılma koşullarını düzenler. Kayıt formunu imzalayan veya onaylayan kursiyer ve veli, bu sözleşmenin tüm maddelerini kabul etmiş sayılır.'],
+  ['MADDE 2 – PAKET SEÇENEKLERİ','Atölyemizde Ekonomik, Profesyonel ve VIP olmak üzere üç paket seçeneği bulunur. Paketler arasındaki farklar ders süresi, aylık ders sayısı ve eğitmen tahsisine göre değişir; her branş için güncel ücretler ayrı bir fiyat listesinde ilan edilir ve bu sözleşmenin eki niteliğindedir. Paket seçimi kayıt formunda yapılır; kursiyer ve/veya veli tarafından onaylanan paketin kuralları ve ücreti geçerli olur. Kayıt sırasında seçilen paket, yazılı bildirim yapılmadıkça aynı şekilde devam eder.'],
+  ['MADDE 3 – ÖDEME DÖNEMİ VE YÖNTEMİ','Ödemeler aylık paketler halinde, her ayın 1\'i ile 20\'si arasında (en geç 3. hafta içerisinde) İBAN veya kredi kartı (KK) ile yapılır. Kredi kartı ile ödemede vade farkları uygulanır.'],
+  ['MADDE 4 – ÜCRET GÜNCELLEMELERİ','Aylık programa düzenli katılan ve ödemesini aksatmayan kursiyerler için yıl içinde kampanya yapılarak ücret artışı yılda bir kez uygulanabilir. Bir takvim yılı içinde, ayın 20\'sine kadar ödeme yapmama durumu 2 defayı bulan kursiyerler güncel fiyat artışından etkilenir. Esnek katılım sağlayan veya ara verip yeniden kayıt yaptıran kursiyerlerde ücret güncellemesi yılda iki kez (Şubat ve Haziran) yapılır; bazı yıllarda bu güncelleme Ekim ayında da yapılabilir.'],
+  ['MADDE 5 – DEVAMLILIK VE TELAFİ','Kişisel nedenlerle (sağlık, seyahat, okul vb.) katılım sağlanamayan derslerin telafisi yapılmaz ve ücret iadesi talep edilemez. Yalnızca Atölye veya eğitmen kaynaklı olarak iptal edilen dersler, uygun bir zamanda telafi edilir.'],
+  ['MADDE 6 – 5. HAFTA AVANTAJI','Aylık ders programı, branşa göre belirlenen düzenli ders sayısı üzerinden planlanır. Takvim gereği buluşma gününüzün 5 hafta sürdüğü aylarda, 5. haftadaki ders(ler) Atölyemizin hediyesidir; ücreti alınmaz ve bu süre, geçmişteki olası eksikliklerin giderilmesi ve ekstra ders için de kullanılabilir.'],
+  ['MADDE 7 – DEVAMSIZLIK DURUMU','Atölye yönetimine bilgi vermeksizin üst üste 2 hafta derslere katılmayan kursiyerin kaydı askıya alınabilir, gün ve saatleri değiştirilebilir. Bu durumda, o ay içinde yapılan derslerin bedeli tam ay ücreti üzerinden tahsil edilir.'],
+  ['MADDE 8 – DERS SÜRELERİ VE HAZIRLIK','Dersler branşa göre 10, 20, 30 veya 40 dakikalık sürelerde, haftada bir veya birden fazla gün olacak şekilde planlanır. Kursiyerlerin ders saatinden 5 dakika önce Atölyede hazır bulunmaları gerekir; geç kalınan süre ders sonuna eklenmez.'],
+  ['MADDE 9 – İPTAL VE AYRILMA ŞARTLARI','Devam edilen ayın programı tamamlanmadan ayrılma durumunda da o ayın tam ücreti geçerlidir. Bu nedenle derslere ara verilmesi veya ayrılma kararı, en geç devam edilen ayın 3. haftası içinde yazılı veya sözlü olarak Atölyeye bildirilmelidir; bu süre içinde bildirim yapılmaması halinde bir sonraki ayın ücreti de doğmuş sayılır.'],
+  ['MADDE 10 – RESMİ TATİLLER VE MÜCBİR SEBEPLER','Dini bayramlarda Atölye kapalıdır, ders yapılmaz; bu günler için ücret iadesi veya telafi talep edilemez. Salgın, doğal afet gibi olağanüstü hallerde faaliyetlere ara verilmesi durumunda, peşin ödenen tutarlar bir sonraki ayın bakiyesine aktarılır; ara verme süresinin uzun sürmesi halinde ise yalnızca bu durumla sınırlı olmak üzere ücret iadesi yapılabilir.'],
+  ['MADDE 11 – İLETİŞİM VE BİLGİLENDİRME','RockJazz Müzik Aletleri, velileri kursiyerin gelişimi hakkında bilgilendirmekle yükümlüdür. Kursiyer ve/veya veli, iletişim bilgilerindeki (telefon, adres vb.) değişiklikleri en kısa sürede Atölyeye bildirmekle yükümlüdür.'],
+  ['MADDE 12 – KİŞİSEL VERİLERİN KORUNMASI','Kayıt sırasında alınan kişisel veriler, yalnızca eğitim hizmetinin yürütülmesi ve kursiyerin bilgilendirilmesi amacıyla kullanılır; 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında üçüncü kişilerle paylaşılmaz.'],
+  ['MADDE 13 – ANLAŞMAZLIKLARIN ÇÖZÜMÜ','Bu sözleşmenin uygulanmasından kaynaklanan anlaşmazlıklarda öncelikle taraflar arasında uzlaşma yolu aranır; çözülemeyen durumlarda Silifke (Mersin) mahkemeleri ve icra daireleri yetkilidir.'],
+  ['MADDE 14 – SÖZLEŞMENİN KABULÜ VE YÜRÜRLÜĞÜ','Kayıt formunun imzalanması veya onaylanması ile kursiyer ve/veya veli, bu sözleşmenin tüm maddelerini okuduğunu, anladığını ve kabul ettiğini beyan eder. Bu sözleşme, kayıt tarihinden itibaren yürürlüğe girer ve kursiyerin kaydının sona ermesine kadar geçerliliğini sürdürür.'],
+];
+
+// ════════════════════════════════════════════════
+// FİYAT VERİLERİ — index.html'den birebir aktarıldı
+// ════════════════════════════════════════════════
+const PYN = {
+  eco:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Başlangıç / çocuk',price:5833},{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:3167},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'En popüler',price:5833},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:4167},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:7000}],
+  pro:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Başlangıç / çocuk',price:6250},{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:3667},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'En popüler',price:7000},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:4833},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:8333},{dur:'60 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'İleri eser / prova',price:8000}],
+  vip:[{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:4667},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:8000},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:5500},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:10000},{dur:'60 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Yoğun prova / prömier',price:11000}]
+};
+const GTR = {
+  eco:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Başlangıç / çocuk',price:5000},{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:2917},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'En popüler',price:5500},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:4083},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:6750}],
+  pro:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Başlangıç / çocuk',price:5833},{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:3417},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'En popüler',price:6500},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:4750},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:7917},{dur:'60 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'İleri seviye / prova',price:7667}],
+  vip:[{dur:'30 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Sınırlı zaman',price:4333},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:7417},{dur:'40 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'',price:5167},{dur:'40 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'',price:9500},{dur:'60 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Yoğun prova / sahne',price:10000}]
+};
+const SAT = {
+  eco:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Çocuk başlangıç',price:2917},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Ana müfredat',price:5000}],
+  pro:[{dur:'20 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Çocuk başlangıç',price:3750},{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Ana müfredat',price:6000},{dur:'45 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Derin analiz',price:5000}],
+  vip:[{dur:'30 dk × 8 ders',detail:'Aylık 8 · haftada 2',note:'Ana müfredat',price:7083},{dur:'45 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Derin analiz',price:6833},{dur:'60 dk × 4 ders',detail:'Aylık 4 · haftada 1',note:'Turnuva hazırlık',price:10000}]
+};
+const YZ1 = {
+  eco:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:6250},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:7817}],
+  pro:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:7833},{dur:'40 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Tam program',price:10000},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:9333},{dur:'40 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun tam',price:11000}],
+  vip:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:8833},{dur:'40 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Tam program',price:11667},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:10858},{dur:'40 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun tam',price:13333}]
+};
+const YZ2 = {
+  eco:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:7500},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:8858}],
+  pro:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:9400},{dur:'40 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Tam program',price:12000},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:11200},{dur:'40 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun tam',price:13200}],
+  vip:[{dur:'30 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Dengeli tempo',price:10600},{dur:'40 dk × 12 ders',detail:'Aylık 12 · haftada 3',note:'Tam program',price:14000},{dur:'30 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun program',price:13000},{dur:'40 dk × 24 ders',detail:'Aylık 24 · haftada 6',note:'Yoğun tam',price:16000}]
+};
+
+// ════════════════════════════════════════════════
+// BÖLÜM / BRANŞ TANIMLARI
+// ════════════════════════════════════════════════
+const BOLUMLER = {
+  muzik:   { name:'Müzik', icon:'🎵', branslar:['piyano','gitar','baglama','org','ukulele'] },
+  satranc: { name:'Satranç', icon:'♟', branslar:['satranc'] },
+  yz:      { name:'Yapay Zekâ', icon:'🤖', branslar:['yz1','yz2'] },
+};
+
+const BRANSLAR = {
+  piyano:  { label:'Piyano',            icon:'🎹', bolum:'muzik',   rows:PYN, name:'Piyano' },
+  gitar:   { label:'Gitar',             icon:'🎸', bolum:'muzik',   rows:GTR, name:'Gitar' },
+  baglama: { label:'Bağlama',           icon:'🪕', bolum:'muzik',   rows:GTR, name:'Bağlama' },
+  org:     { label:'Org',               icon:'🎼', bolum:'muzik',   rows:GTR, name:'Org' },
+  ukulele: { label:'Ukulele',           icon:'🎶', bolum:'muzik',   rows:GTR, name:'Ukulele' },
+  satranc: { label:'Satranç Atölyesi',  icon:'♟',  bolum:'satranc', rows:SAT, name:'Satranç' },
+  yz1:     { label:'YZ-1 (7–9 Yaş)',    icon:'🤖', bolum:'yz',      rows:YZ1, name:'YZ-1' },
+  yz2:     { label:'YZ-2 (10–13 Yaş)',  icon:'🤖', bolum:'yz',      rows:YZ2, name:'YZ-2' },
+};
+
+const PLAN_NAMES = { eco:'Ekonomik', pro:'Profesyonel', vip:'VIP' };
+
+// ════════════════════════════════════════════════
+// ÖZELLİKLER VE AVANTAJLAR (her branş × her paket)
+// ════════════════════════════════════════════════
+function muzikPerks(name) {
+  return {
+    eco: [
+      {t:'Haftalık Düzenli Ders', d:`${name} dersleri, seçtiğiniz gün ve saatte düzenli olarak işlenir.`},
+      {t:'Temel Teknik ve Repertuar', d:'Enstrüman tekniği ve seviyenize uygun eser/repertuar çalışmaları yapılır.'},
+      {t:'Aylık Yazılı Gelişim Notu', d:'Her ay sonunda kısa, yazılı bir değerlendirme notu paylaşılır.'},
+      {t:'Grup Seansı Esnekliği', d:'Kişisel devamsızlıkta, uygun olduğunuz farklı bir grup seansına yönlendirilebilirsiniz.'},
+      {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek ders ücretsizdir (Madde 6).'},
+      {t:'Standart Materyal Desteği', d:'Genel düzey nota ve çalışma kâğıtları paylaşılır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+      {t:'Kayıt Sürekliliği Avantajı', d:'Düzenli katılım ve ödemede, yıllık ücret artışından en az etkilenirsiniz (Madde 4).'},
+    ],
+    pro: [
+      {t:'Bireysel Repertuar Planı', d:`${name} için size özel hazırlanan repertuar ve teknik çalışma planı.`},
+      {t:'Aylık 1 Telafi Hakkı', d:'Kişisel nedenli bir devamsızlığınız, ay içinde telafi edilir.'},
+      {t:'Saat/Gün Değişikliği Önceliği', d:'Program değişiklik taleplerinizde öncelikli olarak değerlendirilirsiniz.'},
+      {t:'Detaylı Aylık Rapor', d:'Teknik, repertuar ve katılım bazlı kapsamlı gelişim raporu sunulur.'},
+      {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek ders ücretsizdir (Madde 6).'},
+      {t:'Sahne / Performans Desteği', d:'Talep halinde küçük çaplı dinletilere hazırlık desteği verilir.'},
+      {t:'Düzenli Eğitmen Takibi', d:'Aynı eğitmenle süreklilik konusunda öncelik tanınır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+    ],
+    vip: [
+      {t:'Birebir Özel Eğitim', d:`${name} dersleri, tamamen size özel planlanan birebir formatta işlenir.`},
+      {t:'Ayda 2 Telafi Hakkı', d:'Devamsızlıklarınız, talep aynı hafta içinde karşılanacak şekilde telafi edilir.'},
+      {t:'Eğitmen Tercih Önceliği', d:'Eğitmen seçimi ve değişikliğinde öncelikli haklara sahip olursunuz.'},
+      {t:'Ücretsiz Materyal Temini', d:'Nota, kitapçık ve gerekli çalışma materyalleri atölye tarafından karşılanır.'},
+      {t:'Esnek İptal Hakkı', d:'Ayrılma bildirimini ay içinde herhangi bir gün yapabilirsiniz (standart 3. hafta şartı VIP\'te aranmaz).'},
+      {t:'Öncelikli Etkinlik Davetleri', d:'Atölye içi konser, dinleti ve özel etkinliklere öncelikli katılım sağlanır.'},
+      {t:'Kişiye Özel Uzun Vadeli Plan', d:'Dönemlik hedeflerinize göre kişiselleştirilmiş müfredat hazırlanır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+    ],
+  };
+}
+function yzPerks(name) {
+  return {
+    eco: [
+      {t:'Yaş Grubuna Uygun Müfredat', d:`${name} seviyesine özel hazırlanmış temel yapay zekâ müfredatı uygulanır.`},
+      {t:'Haftalık Düzenli Grup Oturumu', d:'Belirlenen gün ve saatte düzenli grup oturumları yapılır.'},
+      {t:'Aylık Gelişim Değerlendirmesi', d:'Katılımcının ilerleyişi periyodik olarak değerlendirilir.'},
+      {t:'Grup Projelerine Katılım', d:'Basit uygulamalı projelerde grup çalışması imkânı sunulur.'},
+      {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek oturum ücretsizdir (Madde 6).'},
+      {t:'Temel Dijital Materyal', d:'Konuya uygun temel çalışma kâğıtları paylaşılır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+      {t:'Kayıt Sürekliliği Avantajı', d:'Düzenli katılımda yıllık ücret artışından en az etkilenirsiniz (Madde 4).'},
+    ],
+    pro: [
+      {t:'Proje Bazlı Uygulamalı Çalışmalar', d:'Teorinin yanı sıra uygulamalı mini projelerle öğrenme desteklenir.'},
+      {t:'Aylık 1 Telafi Hakkı', d:'Kişisel nedenli bir devamsızlığınız, ay içinde telafi edilir.'},
+      {t:'Ek Dijital Materyal Erişimi', d:'PDF içerik ve aktivite kartlarına erişim sağlanır.'},
+      {t:'Detaylı Aylık Gelişim Raporu', d:'Katılımcının ilerleyişine dair kapsamlı rapor sunulur.'},
+      {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek oturum ücretsizdir (Madde 6).'},
+      {t:'Ebeveyn Bilgilendirme Oturumu', d:'Veliler için periyodik bilgilendirme buluşmaları düzenlenir.'},
+      {t:'Düzenli Eğitmen Takibi', d:'Aynı eğitmenle süreklilik konusunda öncelik tanınır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+    ],
+    vip: [
+      {t:'Küçük Grup / Birebir Oturum', d:'Daha yoğun ve kişiselleştirilmiş bir öğrenme ortamı sunulur.'},
+      {t:'Ayda 2 Telafi Hakkı', d:'Devamsızlıklarınız, talep aynı hafta içinde karşılanacak şekilde telafi edilir.'},
+      {t:'Tam Materyal Seti', d:'Aktivite kartları ve sertifika dâhil tüm materyaller ücretsiz temin edilir.'},
+      {t:'Eğitmen Tercih Önceliği', d:'Eğitmen seçimi ve değişikliğinde öncelikli haklara sahip olursunuz.'},
+      {t:'Esnek İptal Hakkı', d:'Ayrılma bildirimini ay içinde herhangi bir gün yapabilirsiniz.'},
+      {t:'Bireysel Proje Mentorluğu', d:'Kişiye özel proje danışmanlığı sağlanır.'},
+      {t:'Dönem Sonu Sertifika ve Sunum', d:'Dönem sonunda sertifika ve sunum etkinliğine katılım sağlanır.'},
+      {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+    ],
+  };
+}
+const SATRANC_PERKS = {
+  eco: [
+    {t:'Haftalık Grup Atölyesi', d:'Düzenli grup çalışmalarıyla satranç temellerini öğrenirsiniz.'},
+    {t:'Temel Açılış ve Taktik Eğitimi', d:'Açılış teorisi ve temel taktik motifleri işlenir.'},
+    {t:'Aylık Seviye Değerlendirmesi', d:'Gelişiminiz periyodik olarak değerlendirilir.'},
+    {t:'Grup Turnuvası Katılımı', d:'Atölye içi grup turnuvalarına katılabilirsiniz.'},
+    {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek atölye seansı ücretsizdir (Madde 6).'},
+    {t:'Temel Materyal Desteği', d:'Çalışma kâğıtları ve örnek pozisyonlar paylaşılır.'},
+    {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+    {t:'Kayıt Sürekliliği Avantajı', d:'Düzenli katılımda yıllık ücret artışından en az etkilenirsiniz (Madde 4).'},
+  ],
+  pro: [
+    {t:'Açılış / Orta Oyun / Bitiş Çalışmaları', d:'Üç aşamayı da kapsayan dengeli bir müfredat izlenir.'},
+    {t:'Aylık 1 Telafi Hakkı', d:'Kişisel nedenli bir devamsızlığınız, ay içinde telafi edilir.'},
+    {t:'Turnuva Bilgilendirme Önceliği', d:'Yaklaşan turnuva ve etkinliklerden öncelikli olarak haberdar olursunuz.'},
+    {t:'Detaylı Performans Raporu', d:'Aylık oyun analizi ve gelişim raporu sunulur.'},
+    {t:'5. Hafta Hediyesi', d:'Ayın 5 hafta sürdüğü dönemlerde ek atölye seansı ücretsizdir (Madde 6).'},
+    {t:'Online Analiz Desteği', d:'Lichess / Chess.com üzerinden parti incelemesi yapılır.'},
+    {t:'Düzenli Koç Takibi', d:'Aynı eğitmenle süreklilik konusunda öncelik tanınır.'},
+    {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+  ],
+  vip: [
+    {t:'Birebir Özel Koçluk', d:'Size özel planlanmış birebir antrenman seansları yapılır.'},
+    {t:'Ayda 2 Telafi Hakkı', d:'Devamsızlıklarınız, talep aynı hafta içinde karşılanacak şekilde telafi edilir.'},
+    {t:'Yıllık Turnuva Desteği', d:'Yılda 1 resmi turnuva katılım ücretiniz atölye tarafından karşılanır.'},
+    {t:'Koç Tercih Önceliği', d:'Koç seçimi ve değişikliğinde öncelikli haklara sahip olursunuz.'},
+    {t:'Esnek İptal Hakkı', d:'Ayrılma bildirimini ay içinde herhangi bir gün yapabilirsiniz.'},
+    {t:'Detaylı Parti Analizi', d:'Maç sonrası derinlemesine analiz ve geliştirme önerileri sunulur.'},
+    {t:'Kişiye Özel Açılış Repertuarı', d:'Oyun stilinize uygun özel açılış çalışmaları hazırlanır.'},
+    {t:'Esnek Ödeme', d:'İBAN veya kredi kartıyla ayın 1–20\'si arasında ödeme yapılır (Madde 3).'},
+  ],
+};
+
+function getPerks(branchKey) {
+  const b = BRANSLAR[branchKey];
+  if (b.bolum === 'muzik') return muzikPerks(b.name);
+  if (b.bolum === 'yz') return yzPerks(b.name);
+  return SATRANC_PERKS;
+}
+
+function formatTL(n) { return '₺' + n.toLocaleString('tr-TR'); }
+
+// ── STATE ──────────────────────────────────────────
+let bolumSelected = null;
+let branchSelected = null;
+let planSelected = null;
+let paySelected = '';
+let scrollDone = false;
+let formData = {};
+
+// ── BÖLÜM SEÇİMİ ────────────────────────────────────
+function selectBolum(key) {
+  bolumSelected = key;
+  branchSelected = null;
+  ['muzik','satranc','yz'].forEach(k => document.getElementById('bolum_'+k).classList.toggle('selected', k === key));
+  document.getElementById('bolumWarn').classList.remove('show');
+  populateBranchSelect();
+  renderProgramPanel();
+  renderContract();
+  updateSteps();
+}
+
+function populateBranchSelect() {
+  const sel = document.getElementById('s_branch');
+  if (!bolumSelected) { sel.innerHTML = '<option value="">Önce yukarıdan bir bölüm seçiniz...</option>'; return; }
+  const branslar = BOLUMLER[bolumSelected].branslar;
+  sel.innerHTML = '<option value="">Seçiniz...</option>' +
+    branslar.map(k => `<option value="${k}">${BRANSLAR[k].icon} ${BRANSLAR[k].label}</option>`).join('');
+}
+
+function onBranchChange() {
+  branchSelected = document.getElementById('s_branch').value || null;
+  document.getElementById('bolumWarn').classList.remove('show');
+  renderProgramPanel();
+  renderContract();
+  updateSteps();
+}
+
+// ── PAKET SEÇİMİ ─────────────────────────────────────
+function selectPlanTier(tier) {
+  planSelected = tier;
+  ['eco','pro','vip'].forEach(t => document.getElementById('plan_'+t).classList.toggle('selected', t === tier));
+  document.getElementById('bolumWarn').classList.remove('show');
+  renderProgramPanel();
+  renderContract();
+  updateSteps();
+}
+
+// ── ÖZELLİK & FİYAT PANELİ ──────────────────────────
+function renderProgramPanel() {
+  const panel = document.getElementById('programPanel');
+  if (!branchSelected || !planSelected) { panel.classList.remove('show'); return; }
+  panel.classList.add('show');
+
+  const b = BRANSLAR[branchSelected];
+  const perks = getPerks(branchSelected)[planSelected];
+
+  document.getElementById('ppTitle').textContent = `${b.icon} ${b.label} — ${PLAN_NAMES[planSelected]} Paket`;
+  document.getElementById('ppSub').textContent = 'Özellikler ve Avantajlar';
+
+  document.getElementById('ppPerks').innerHTML = perks.map(p =>
+    `<div class="perk-detail-item"><span class="perk-tick">✓</span><div class="perk-body"><div class="perk-title">${p.t}</div><div class="perk-desc">${p.d}</div></div></div>`
+  ).join('');
+}
+
+// ── EĞİTİM PLANI SÜRE/PAKET SEÇİMİ ──────────────────
+function populateLessonPkgSelect() {
+  const sel = document.getElementById('lesson_pkg');
+  if (!branchSelected || !planSelected) { sel.innerHTML = '<option value="">Önce 1. adımdan branş ve paket seçiniz...</option>'; return; }
+  const rows = BRANSLAR[branchSelected].rows[planSelected];
+  sel.innerHTML = '<option value="">Seçiniz...</option>' +
+    rows.map(r => `<option value="${r.dur} — ${r.detail} — ${formatTL(r.price)}">${r.dur} — ${r.detail} — ${formatTL(r.price)}${r.note?' ('+r.note+')':''}</option>`).join('');
+}
+
+// ── SÖZLEŞME RENDER ─────────────────────────────────
+function renderContract() {
+  const annexContent = document.getElementById('annexContent');
+  const maddelerContainer = document.getElementById('maddelerContainer');
+
+  // Maddeler her zaman aynı — bir kere render edilir
+  if (!maddelerContainer.dataset.rendered) {
+    maddelerContainer.innerHTML = MADDELER.map((m, i) =>
+      `<div class="rule-item"><div class="rule-num">${i+1}</div><div class="rule-text"><strong>${m[0]}</strong>${m[1]}</div></div>`
+    ).join('');
+    maddelerContainer.dataset.rendered = '1';
+  }
+
+  if (!branchSelected || !planSelected) {
+    annexContent.innerHTML = 'Lütfen 1. adımdan bölüm, branş ve paket seçiniz.';
+  } else {
+    const b = BRANSLAR[branchSelected];
+    annexContent.innerHTML = `
+      <div class="annex-row"><span>Branş:</span><b>${b.icon} ${b.label}</b></div>
+      <div class="annex-row"><span>Seçilen Paket:</span><b>${PLAN_NAMES[planSelected]}</b></div>
+      <div class="annex-row"><span>Ders Süresi, Seans Sayısı ve Ücret:</span><b>Manuel olarak "Eğitim Planı" bölümünde girilir</b></div>
+    `;
+  }
+
+  // İçerik değiştiği için okuma ilerlemesini sıfırla
+  scrollDone = false;
+  document.getElementById('readBar').style.width = '0%';
+  document.getElementById('readPercent').textContent = '0%';
+  document.getElementById('ruleConfirm').checked = false;
+  document.getElementById('ruleConfirm').disabled = true;
+  document.getElementById('rulesBox').scrollTop = 0;
+  updateSubmitBtn();
+}
+
+// ── PAYMENT SELECT ──────────────────────────────────
+function selectPay(val, cardId) {
+  paySelected = val;
+  document.getElementById('pc1').classList.toggle('selected', cardId === 'pc1');
+  document.getElementById('pc2').classList.toggle('selected', cardId === 'pc2');
+  updateSteps();
+}
+
+// ── SCROLL PROGRESS ────────────────────────────────
+const rulesBox = document.getElementById('rulesBox');
+const readBar  = document.getElementById('readBar');
+const readPct  = document.getElementById('readPercent');
+const ruleConfirm = document.getElementById('ruleConfirm');
+
+rulesBox.addEventListener('scroll', function () {
+  const total = rulesBox.scrollHeight - rulesBox.clientHeight;
+  if (total <= 0) return;
+  const pct = Math.min(100, Math.round((rulesBox.scrollTop / total) * 100));
+  readBar.style.width = pct + '%';
+  readPct.textContent = pct + '%';
+  if (pct >= 98 && !scrollDone) {
+    scrollDone = true;
+    ruleConfirm.disabled = false;
+    ruleConfirm.parentElement.style.borderColor = 'rgba(201,162,39,.5)';
+    updateSubmitBtn();
+  }
+  updateSteps();
+});
+
+// ── STEP PROGRESS ──────────────────────────────────
+function updateSteps() {
+  const s1 = !!(bolumSelected && branchSelected && planSelected);
+  const s2 = v('s_name') && v('s_age') && v('s_addr') && v('s_job');
+  const s3 = v('m_name') && v('m_phone') && v('f_name') && v('f_phone');
+  const s4 = v('lesson_days') && v('lesson_time') && v('lesson_manual') && v('start_date') && paySelected;
+  const s5 = scrollDone;
+
+  setStep('sp1', s1, true);
+  setStep('sp2', s2, s1);
+  setStep('sp3', s3, s2);
+  setStep('sp4', s4, s3);
+  setStep('sp5', s5, s4);
+  setStep('sp6', false, s5);
+}
+
+function setStep(id, done, active) {
+  const el = document.getElementById(id);
+  el.classList.toggle('done', !!done);
+  el.classList.toggle('active', !done && !!active);
+}
+
+function v(id) { const el = document.getElementById(id); return el && el.value.trim() !== ''; }
+
+// ── SUBMIT BUTTON STATE ────────────────────────────
+function updateSubmitBtn() {
+  const btn = document.getElementById('submitBtn');
+  const allChecked = document.getElementById('ageConfirm').checked &&
+                     document.getElementById('ruleConfirm').checked &&
+                     document.getElementById('kvkkConfirm').checked;
+  if (!bolumSelected || !branchSelected || !planSelected) {
+    btn.disabled = true; btn.innerHTML = '⬆ Lütfen Önce 1. Adımdan Bölüm, Branş ve Paket Seçiniz';
+  } else if (!scrollDone) {
+    btn.disabled = true; btn.innerHTML = '⬆ Lütfen Sözleşme Metnini Sonuna Kadar Okuyun';
+  } else if (!allChecked) {
+    btn.disabled = true; btn.innerHTML = '☑ Lütfen Tüm Onay Kutularını İşaretleyin';
+  } else {
+    btn.disabled = false; btn.innerHTML = '✅ Sözleşmeyi Onaylamak İçin Tıklayın';
+  }
+}
+
+['ageConfirm','ruleConfirm','kvkkConfirm'].forEach(id => document.getElementById(id).addEventListener('change', updateSubmitBtn));
+document.querySelectorAll('input,select,textarea').forEach(el => { el.addEventListener('input', updateSteps); el.addEventListener('change', updateSteps); });
+
+// ── VALIDATION ─────────────────────────────────────
+function required(id, label) {
+  const val = document.getElementById(id).value.trim();
+  if (!val) { document.getElementById(id).classList.add('error'); alert(label + ' alanı zorunludur.'); document.getElementById(id).focus(); return false; }
+  document.getElementById(id).classList.remove('error');
+  return true;
+}
+
+function g(id) { return document.getElementById(id).value.trim(); }
+
+function collect() {
+  const b = BRANSLAR[branchSelected];
+  return {
+    bolum: BOLUMLER[bolumSelected].name,
+    bolum_icon: BOLUMLER[bolumSelected].icon,
+    brans: b.label,
+    paket: PLAN_NAMES[planSelected],
+    kursiyer_ad: g('s_name'), kursiyer_yas: g('s_age'), kursiyer_tc: g('s_tc'),
+    kursiyer_adres: g('s_addr'), kursiyer_meslek: g('s_job'), kursiyer_tel: g('s_phone'),
+    anne_ad: g('m_name'), anne_tc: g('m_tc'), anne_tel: g('m_phone'), anne_wp: g('m_wp'),
+    baba_ad: g('f_name'), baba_tc: g('f_tc'), baba_tel: g('f_phone'), baba_wp: g('f_wp'),
+    acil_kisi: g('emer_name'), acil_tel: g('emer_phone'),
+    ders_gun: g('lesson_days'), ders_saat: g('lesson_time'), ders_manual: g('lesson_manual'),
+    baslangic: g('start_date'), notlar: g('s_plan'), odeme_yontemi: paySelected,
+    auth_ad: g('auth_name'), auth_tc: g('auth_tc'), auth_tel: g('auth_phone'),
+    auth_wp: g('auth_wp'), auth_email: g('auth_email'), auth_iliski: g('auth_rel'),
+  };
+}
+
+// ── SUBMIT ─────────────────────────────────────────
+function formuTamamla() {
+  if (!bolumSelected || !branchSelected || !planSelected) {
+    document.getElementById('bolumWarn').classList.add('show');
+    document.getElementById('card1').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  const checks = [
+    ['s_name','Kursiyer Adı Soyadı'],['s_age','Kursiyer Yaşı'],['s_addr','İkametgah Adresi'],['s_job','Meslek/Okul'],
+    ['m_name','Anne Adı'],['m_phone','Anne Telefon'],['f_name','Baba Adı'],['f_phone','Baba Telefon'],
+    ['lesson_days','Ders/Atölye Günü'],['lesson_time','Ders/Atölye Saati'],['lesson_manual','Ders Süresi/Seans/Ücret'],['start_date','Başlangıç Tarihi'],
+    ['auth_name','Onaylayan Ad Soyad'],['auth_tc','T.C. Kimlik No'],['auth_phone','Onaylayan Telefon'],['auth_wp','WhatsApp Numarası'],['auth_rel','İlişki'],
+  ];
+  for (const [id, label] of checks) { if (!required(id, label)) return; }
+  if (!paySelected) { alert('Lütfen bir ödeme yöntemi seçiniz.'); return; }
+
+  const tc = g('auth_tc');
+  if (tc.length !== 11 || !/^\d+$/.test(tc)) { alert('Lütfen 11 haneli geçerli bir T.C. Kimlik Numarası giriniz.'); document.getElementById('auth_tc').focus(); return; }
+  if (!document.getElementById('ageConfirm').checked) { alert('Lütfen 18 yaş onay kutusunu işaretleyiniz.'); return; }
+  if (!document.getElementById('ruleConfirm').checked) { alert('Lütfen sözleşme kurallarını kabul eden kutuyu işaretleyiniz.'); return; }
+  if (!document.getElementById('kvkkConfirm').checked) { alert('Lütfen KVKK onay kutusunu işaretleyiniz.'); return; }
+
+  formData = collect();
+  formData.timestamp = new Date().toLocaleString('tr-TR');
+  formData.ua = navigator.userAgent.substring(0, 60);
+  formData.logId = branchSelected.toUpperCase().substring(0,3) + '-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2,4).toUpperCase();
+
+  document.querySelectorAll('#formSection input,#formSection select,#formSection textarea').forEach(el => el.disabled = true);
+  document.querySelectorAll('#formSection .pay-card,#formSection .sec-card,#formSection .plan-card').forEach(el => el.style.pointerEvents = 'none');
+
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('successPanel').style.display = 'block';
+  document.getElementById('successBadges').innerHTML = `
+    <div class="badge">${formData.bolum_icon} ${formData.bolum} — ${formData.brans}</div>
+    <div class="badge">💎 ${formData.paket}</div>
+    <div class="badge">👤 ${formData.kursiyer_ad}</div>
+    <div class="badge">📅 ${formData.ders_gun} ${formData.ders_saat}</div>
+  `;
+  document.getElementById('logIdBox').innerHTML = `
+    <span>Dijital Sözleşme Kodu:</span> <span>${formData.logId}</span><br>
+    <span>Onay Zamanı:</span> <span>${formData.timestamp}</span><br>
+    <span>Onaylayan:</span> <span>${formData.auth_ad} — T.C. ${formData.auth_tc}</span>
+  `;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── WHATSAPP ───────────────────────────────────────
+function sendWA() {
+  const d = formData;
+  const msg = `*${d.bolum_icon} YENİ KAYIT SÖZLEŞMESİ — ROCKJAZZ MÜZİK ALETLERİ*
+${'─'.repeat(36)}
+📂 *Bölüm:* ${d.bolum} | 🎼 *Branş:* ${d.brans} | 💎 *Paket:* ${d.paket}
+👤 *Kursiyer:* ${d.kursiyer_ad} (${d.kursiyer_yas} Yaş)
+🏠 *Adres:* ${d.kursiyer_adres}
+🎒 *Meslek/Okul:* ${d.kursiyer_meslek}
+📞 *Kursiyer Tel:* ${d.kursiyer_tel || '—'}
+${'─'.repeat(36)}
+👩 *Anne:* ${d.anne_ad} | 📞 ${d.anne_tel} ${d.anne_wp ? '| WA: '+d.anne_wp : ''}
+👨 *Baba:* ${d.baba_ad} | 📞 ${d.baba_tel} ${d.baba_wp ? '| WA: '+d.baba_wp : ''}
+${d.acil_kisi ? '🚨 *Acil:* '+d.acil_kisi+' '+d.acil_tel : ''}
+${'─'.repeat(36)}
+📅 *Gün/Saat:* ${d.ders_gun} — ${d.ders_saat}
+📦 *Ders Süresi / Seans / Ücret:* ${d.ders_manual}
+🗓 *Başlangıç:* ${d.baslangic}
+💳 *Ödeme Yöntemi:* ${d.odeme_yontemi}
+${d.notlar ? '📝 *Not:* '+d.notlar : ''}
+${'─'.repeat(36)}
+✍️ *Onaylayan:* ${d.auth_ad} (${d.auth_iliski})
+🆔 *T.C. No:* ${d.auth_tc}
+📞 *Tel:* ${d.auth_tel} | WA: ${d.auth_wp}
+${d.auth_email ? '📧 *Mail:* '+d.auth_email : ''}
+${'─'.repeat(36)}
+📋 *Sözleşme Kodu:* ${d.logId}
+🕒 *Onay Tarihi:* ${d.timestamp}
+${'─'.repeat(36)}
+_RockJazz Müzik Aletleri Kayıt ve Katılım Sözleşmesi (14 madde) T.C. Borçlar Kanunu çerçevesinde kabul edilmiştir._`;
+  window.open(`https://api.whatsapp.com/send?phone=905327026040&text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ── EMAIL MODAL ────────────────────────────────────
+function sendMail() {
+  const d = formData;
+  const subject = `Kayıt Sözleşmesi — ${d.brans} / ${d.paket} — ${d.kursiyer_ad} — ${d.logId}`;
+  const bodyText = `YENİ KAYIT SÖZLEŞMESİ
+RockJazz Müzik Aletleri
+${'='.repeat(44)}
+
+PROGRAM
+Bölüm      : ${d.bolum}
+Branş      : ${d.brans}
+Paket      : ${d.paket}
+
+KURSİYER BİLGİLERİ
+Ad Soyad   : ${d.kursiyer_ad} (${d.kursiyer_yas} Yaş)
+Adres      : ${d.kursiyer_adres}
+Meslek/Okul: ${d.kursiyer_meslek}
+Telefon    : ${d.kursiyer_tel || '—'}
+${d.kursiyer_tc ? 'TC Kimlik  : '+d.kursiyer_tc : ''}
+
+VELİ BİLGİLERİ
+Anne       : ${d.anne_ad} — Tel: ${d.anne_tel}${d.anne_wp?' — WA: '+d.anne_wp:''}
+Baba       : ${d.baba_ad} — Tel: ${d.baba_tel}${d.baba_wp?' — WA: '+d.baba_wp:''}
+${d.acil_kisi ? 'Acil Kişi  : '+d.acil_kisi+' — '+d.acil_tel : ''}
+
+EĞİTİM PLANI
+Gün / Saat : ${d.ders_gun} — ${d.ders_saat}
+Süre / Seans / Ücret: ${d.ders_manual}
+Başlangıç  : ${d.baslangic}
+Ödeme      : ${d.odeme_yontemi}
+${d.notlar ? 'Notlar     : '+d.notlar : ''}
+
+ONAY & İMZA BİLGİLERİ
+Onaylayan  : ${d.auth_ad} (${d.auth_iliski})
+T.C. Kimlik: ${d.auth_tc}
+Telefon    : ${d.auth_tel}
+WhatsApp   : ${d.auth_wp}
+${d.auth_email ? 'E-posta    : '+d.auth_email : ''}
+
+${'='.repeat(44)}
+Sözleşme Kodu : ${d.logId}
+Onay Tarihi   : ${d.timestamp}
+${'='.repeat(44)}
+RockJazz Müzik Aletleri Kayıt ve Katılım Sözleşmesi (14 madde)
+T.C. Borçlar Kanunu çerçevesinde kabul edilmiştir. Bu mesaj
+elektronik beyan niteliği taşımakta olup hukuki geçerliliği vardır.`;
+
+  document.getElementById('mailSubjectBox').value = subject;
+  document.getElementById('mailBodyBox').value = bodyText;
+  const shortBody = encodeURIComponent(`Kayıt: ${d.kursiyer_ad} | ${d.brans}/${d.paket} | ${d.ders_gun} ${d.ders_saat}\nOnaylayan: ${d.auth_ad} | TC: ${d.auth_tc}\nKod: ${d.logId} | ${d.timestamp}`);
+  document.getElementById('mailtoFallback').href = `mailto:?subject=${encodeURIComponent(subject)}&body=${shortBody}`;
+  document.getElementById('mailModal').style.display = 'flex';
+}
+function closeMailModal() { document.getElementById('mailModal').style.display = 'none'; }
+function copyMailContent() {
+  const subj = document.getElementById('mailSubjectBox').value;
+  const body = document.getElementById('mailBodyBox').value;
+  navigator.clipboard.writeText('KONU: ' + subj + '\n\n' + body).then(() => {
+    const btn = document.getElementById('copyMailBtn');
+    btn.textContent = '✅ Kopyalandı!'; btn.style.background = '#16a34a';
+    setTimeout(() => { btn.textContent = '📋 Tümünü Kopyala'; btn.style.background = ''; }, 2500);
+  });
+}
+
+// ── PDF — HTML print window (Türkçe tam destekli) ──
+function downloadPDF() {
+  const d = formData;
+  const b = BRANSLAR[branchSelected];
+  const perks = getPerks(branchSelected)[planSelected];
+
+  let maddelerHtml = MADDELER.map((m,i) =>
+    `<div class="rule-row"><div class="rule-n">${i+1}</div><div class="rule-t"><strong>${m[0]}</strong>${m[1]}</div></div>`).join('');
+  let perksHtml = perks.map(p => `<div class="perk-row"><strong>${p.t}:</strong> ${p.d}</div>`).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<title>Sözleşme — ${d.kursiyer_ad} — ${d.logId}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:#1c1c2e;background:#fff;}
+  .page{width:210mm;min-height:297mm;padding:13mm 15mm 12mm;margin:0 auto;}
+  .hdr{background:#0d1b3e;color:#fff;padding:11px 16px;border-radius:6px 6px 0 0;}
+  .hdr h1{font-family:'Playfair Display',serif;font-size:13pt;letter-spacing:.3px;}
+  .hdr p{font-size:7.5pt;color:#c9a227;margin-top:3px;letter-spacing:.6px;}
+  .gold-bar{height:3px;background:#c9a227;margin-bottom:10px;}
+  .sec-title{background:#f0ede6;border-left:3px solid #c9a227;padding:5px 10px;font-size:7.8pt;font-weight:700;color:#0d1b3e;letter-spacing:.7px;text-transform:uppercase;margin:9px 0 6px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin-bottom:3px;}
+  .field{margin-bottom:4px;} .full{grid-column:span 2;}
+  .field .lbl{font-size:6.8pt;font-weight:700;color:#6b6b80;letter-spacing:.4px;text-transform:uppercase;}
+  .field .val{font-size:9pt;font-weight:600;color:#1c1c2e;border-bottom:1px solid #ddd;padding-bottom:1px;}
+  .perks-box{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+  .perk-row{font-size:7.8pt;color:#1c1c2e;line-height:1.45;}
+  .perk-row strong{color:#0d1b3e;font-weight:700;}
+  .rules-wrap{border:1px solid #ddd;border-radius:6px;padding:9px 11px;margin:5px 0;}
+  .rule-row{display:flex;gap:7px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #e8e5de;font-size:7.6pt;line-height:1.45;}
+  .rule-row:last-child{border-bottom:none;margin-bottom:0;}
+  .rule-n{background:#0d1b3e;color:#c9a227;min-width:16px;height:16px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:6.5pt;flex-shrink:0;margin-top:1px;}
+  .rule-t strong{color:#0d1b3e;display:block;margin-bottom:1px;font-size:7.6pt;}
+  .sig-wrap{background:#f8f6f2;border:1px solid #ddd;border-radius:7px;padding:10px 12px;margin-top:8px;}
+  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;}
+  .sig-box{border:1.5px solid #0d1b3e;border-radius:5px;padding:8px 10px;}
+  .sig-box .title{font-size:6.8pt;font-weight:700;color:#0d1b3e;letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;border-bottom:1px solid #c9a227;padding-bottom:3px;}
+  .sig-box .line{font-size:7.6pt;margin-bottom:3px;} .sig-box .line span{font-weight:700;}
+  .beyan{font-size:6.8pt;color:#555;line-height:1.45;padding:7px;background:#fff;border:1px dashed #c9a227;border-radius:4px;margin-bottom:8px;}
+  .logbox{background:#0d1b3e;color:#c9a227;border-radius:4px;padding:6px 10px;font-size:6.8pt;font-family:monospace;letter-spacing:.4px;text-align:center;margin-top:6px;}
+  .footer{margin-top:10px;text-align:center;font-size:6pt;color:#999;border-top:1px solid #eee;padding-top:6px;line-height:1.5;}
+  @media print{ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;} .no-print{display:none!important;} .page{padding:10mm 12mm;} }
+</style></head><body>
+<div class="page">
+  <div class="hdr"><h1>${b.icon} RockJazz Müzik Aletleri</h1><p>KAYIT VE KATILIM SÖZLEŞMESİ — ${d.brans.toUpperCase()} — ${d.paket.toUpperCase()} PAKET — ELEKTRONİK SURET</p></div>
+  <div class="gold-bar"></div>
+
+  <div class="sec-title">Program Bilgisi</div>
+  <div class="grid">
+    <div class="field"><div class="lbl">Bölüm</div><div class="val">${d.bolum}</div></div>
+    <div class="field"><div class="lbl">Branş</div><div class="val">${d.brans}</div></div>
+    <div class="field"><div class="lbl">Paket</div><div class="val">${d.paket}</div></div>
+    <div class="field full"><div class="lbl">Ders Süresi / Seans / Aylık Ücret</div><div class="val">${d.ders_manual}</div></div>
+  </div>
+
+  <div class="sec-title">${d.paket} Paket — Özellikler ve Avantajlar</div>
+  <div class="perks-box">${perksHtml}</div>
+
+  <div class="sec-title">Kursiyer Kimlik Bilgileri</div>
+  <div class="grid">
+    <div class="field"><div class="lbl">Adı Soyadı</div><div class="val">${d.kursiyer_ad}</div></div>
+    <div class="field"><div class="lbl">Yaş</div><div class="val">${d.kursiyer_yas}</div></div>
+    ${d.kursiyer_tc?`<div class="field"><div class="lbl">T.C. Kimlik No</div><div class="val">${d.kursiyer_tc}</div></div>`:''}
+    <div class="field full"><div class="lbl">İkametgah Adresi</div><div class="val">${d.kursiyer_adres}</div></div>
+    <div class="field"><div class="lbl">Meslek / Okul</div><div class="val">${d.kursiyer_meslek}</div></div>
+    <div class="field"><div class="lbl">Telefon</div><div class="val">${d.kursiyer_tel||'—'}</div></div>
+  </div>
+
+  <div class="sec-title">Veli Bilgileri</div>
+  <div class="grid">
+    <div class="field"><div class="lbl">Anne Adı Soyadı</div><div class="val">${d.anne_ad}</div></div>
+    <div class="field"><div class="lbl">Anne Telefon</div><div class="val">${d.anne_tel}${d.anne_wp?' / WA: '+d.anne_wp:''}</div></div>
+    <div class="field"><div class="lbl">Baba Adı Soyadı</div><div class="val">${d.baba_ad}</div></div>
+    <div class="field"><div class="lbl">Baba Telefon</div><div class="val">${d.baba_tel}${d.baba_wp?' / WA: '+d.baba_wp:''}</div></div>
+    ${d.acil_kisi?`<div class="field full"><div class="lbl">Acil İletişim</div><div class="val">${d.acil_kisi} — ${d.acil_tel}</div></div>`:''}
+  </div>
+
+  <div class="sec-title">Eğitim Planı ve Ödeme</div>
+  <div class="grid">
+    <div class="field"><div class="lbl">Gün</div><div class="val">${d.ders_gun}</div></div>
+    <div class="field"><div class="lbl">Saat</div><div class="val">${d.ders_saat}</div></div>
+    <div class="field"><div class="lbl">Başlangıç Tarihi</div><div class="val">${d.baslangic}</div></div>
+    <div class="field"><div class="lbl">Ödeme Yöntemi</div><div class="val">${d.odeme_yontemi}</div></div>
+    ${d.notlar?`<div class="field full"><div class="lbl">Notlar</div><div class="val">${d.notlar}</div></div>`:''}
+  </div>
+
+  <div class="sec-title">RockJazz Müzik Aletleri — Kayıt ve Katılım Sözleşmesi (14 Madde)</div>
+  <div class="rules-wrap">${maddelerHtml}</div>
+
+  <div class="sec-title">Elektronik Onay ve İmza Yerine Geçen Beyan</div>
+  <div class="sig-wrap">
+    <div class="beyan">Aşağıda bilgileri ve T.C. Kimlik Numarası kayıtlı kişi; RockJazz Müzik Aletleri Kayıt ve Katılım Sözleşmesi'nin (14 madde) tamamını okuduğunu, anladığını ve T.C. Borçlar Kanunu çerçevesinde <strong>ıslak imza hükmünde</strong> kabul ettiğini beyan etmektedir (Madde 14). Bu suret dijital zaman damgası ve cihaz izi ile kayıt altına alınmıştır.</div>
+    <div class="sig-grid">
+      <div class="sig-box"><div class="title">Atölye Yetkilisi</div><div class="line">RockJazz Müzik Aletleri</div><div class="line" style="margin-top:12px;">İmza: _______________________</div></div>
+      <div class="sig-box"><div class="title">Onaylayan — ${d.auth_iliski}</div>
+        <div class="line"><span>Ad Soyad:</span> ${d.auth_ad}</div>
+        <div class="line"><span>T.C. Kimlik:</span> ${d.auth_tc}</div>
+        <div class="line"><span>Telefon:</span> ${d.auth_tel}</div>
+        <div class="line"><span>WhatsApp:</span> ${d.auth_wp}</div>
+        ${d.auth_email?`<div class="line"><span>E-posta:</span> ${d.auth_email}</div>`:''}
+      </div>
+    </div>
+    <div class="logbox">Sözleşme Kodu: ${d.logId} &nbsp;|&nbsp; Onay: ${d.timestamp}</div>
+  </div>
+
+  <div class="footer">RockJazz Müzik Aletleri — Silifke / Mersin &nbsp;|&nbsp; @silifkesatrancatolyesi &nbsp;|&nbsp; @silifkerockjazzmuzik &nbsp;|&nbsp; @goksinilofficial<br>
+  T.C. Borçlar Kanunu ve 6698 sayılı KVKK uyarınca düzenlenmiştir. 5846 sayılı FSEK kapsamında telif hakları saklıdır.</div>
+</div>
+<div class="no-print" style="position:fixed;bottom:24px;right:24px;display:flex;gap:10px;z-index:999;">
+  <button onclick="window.close()" style="padding:12px 20px;background:#6b7280;color:#fff;border:none;border-radius:8px;font-size:0.95rem;font-weight:700;cursor:pointer;">✕ Kapat</button>
+  <button onclick="window.print()" style="padding:12px 24px;background:#0d1b3e;color:#c9a227;border:2px solid #c9a227;border-radius:8px;font-size:0.95rem;font-weight:700;cursor:pointer;">🖨 Yazdır / PDF Kaydet</button>
+</div>
+<script>setTimeout(function(){ window.print(); }, 600);<\/script>
+</body></html>`;
+
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) { alert('Lütfen tarayıcınızın pop-up engelleyicisini bu sayfa için kapatın, ardından tekrar deneyin.'); return; }
+  win.document.write(html);
+  win.document.close();
+}
+</script>
+
+<!-- ── E-POSTA MODAL ── -->
+<div id="mailModal" style="display:none;position:fixed;inset:0;background:rgba(13,27,62,.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.35);">
+    <div style="background:var(--navy);padding:18px 22px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="color:var(--gold2);font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;">✉️ E-posta ile Gönder</div>
+        <div style="color:rgba(255,255,255,.6);font-size:0.75rem;margin-top:2px;">İçeriği kopyalayın veya mail uygulamasını açın</div>
+      </div>
+      <button onclick="closeMailModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div style="padding:22px;">
+      <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:6px 12px;font-size:0.78rem;font-weight:700;color:#1d4ed8;">1️⃣ Aşağıdaki metni kopyalayın</div>
+        <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:6px 12px;font-size:0.78rem;font-weight:700;color:#1d4ed8;">2️⃣ Mail uygulamanıza yapıştırın</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px;">Konu</div>
+        <div style="display:flex;gap:8px;">
+          <input id="mailSubjectBox" readonly type="text" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;color:var(--text);background:#f9f8f5;">
+          <button onclick="navigator.clipboard.writeText(document.getElementById('mailSubjectBox').value)" style="padding:9px 14px;background:var(--navy);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:0.8rem;font-weight:700;white-space:nowrap;">Kopyala</button>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px;">İçerik</div>
+        <textarea id="mailBodyBox" readonly rows="14" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.8rem;font-family:monospace;color:var(--text);background:#f9f8f5;resize:vertical;line-height:1.55;box-sizing:border-box;"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button id="copyMailBtn" onclick="copyMailContent()" style="flex:1;min-width:160px;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:0.95rem;font-weight:700;cursor:pointer;">📋 Tümünü Kopyala</button>
+        <a id="mailtoFallback" href="#" style="flex:1;min-width:160px;padding:13px;background:#eff6ff;color:#1d4ed8;border:2px solid #93c5fd;border-radius:9px;font-size:0.92rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;">📨 Mail Uygulamasını Aç</a>
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:#fef9ec;border:1px solid #f5cc5a;border-radius:8px;font-size:0.76rem;color:#7a5900;line-height:1.5;">
+        <strong>Not:</strong> "Tümünü Kopyala" butonuyla içeriği panoya alın, ardından Gmail, Outlook veya telefon mail uygulamanızda yeni mesaj açıp yapıştırın.
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
